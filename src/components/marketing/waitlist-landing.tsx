@@ -200,33 +200,6 @@ function Hero() {
                     <ArrowIcon />
                   </a>
                 </div>
-                <div
-                  style={{
-                    margin: '32px 0 0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '16px 24px',
-                  }}
-                >
-                  <span style={{ fontSize: 15, color: 'var(--slate)', whiteSpace: 'nowrap' }}>
-                    Backed and trusted by
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 28, flexWrap: 'wrap' }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/waitlist/stanford-university.png"
-                      alt="Stanford University"
-                      style={{ height: 34, width: 'auto', display: 'block' }}
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/waitlist/stanford-biodesign.png"
-                      alt="Stanford Biodesign"
-                      style={{ height: 46, width: 'auto', display: 'block' }}
-                    />
-                  </div>
-                </div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'center' }}>
                 <div style={{ width: '100%' }}>
