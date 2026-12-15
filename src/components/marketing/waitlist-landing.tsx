@@ -2,7 +2,18 @@ import Link from 'next/link';
 import './waitlist-landing.css';
 import WaitlistLandingInteractions from './waitlist-landing-interactions';
 import WaitlistLandingForm from './waitlist-landing-form';
-import ScrollDepthTracker from './scroll-depth-tracker';
+import SectionDepthTracker from './section-depth-tracker';
+import CtaClickTracker from './cta-click-tracker';
+
+const TRACKED_SECTION_IDS = [
+  'symptoms',
+  'how-it-works',
+  'pillars',
+  'coverage',
+  'waitlist',
+  'questions',
+  'team',
+] as const;
 
 const ArrowIcon = () => (
   <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -103,7 +114,7 @@ function Nav() {
             gap: 20,
           }}
         >
-          <a href="#waitlist" className="cor-btn cor-btn--primary">
+          <a href="#waitlist" data-cta="nav" className="cor-btn cor-btn--primary">
             <span className="cor-btn__label">Join the waitlist</span>
           </a>
           <button
@@ -787,7 +798,7 @@ function Coverage() {
             we&apos;ll let you know your options.
           </p>
           <div style={{ marginTop: 28 }}>
-            <a href="#waitlist" className="cor-btn cor-btn--secondary">
+            <a href="#waitlist" data-cta="coverage" className="cor-btn cor-btn--secondary">
               <span className="cor-btn__label">Join the waitlist</span>
               <ArrowIcon />
             </a>
@@ -1105,7 +1116,8 @@ export default function WaitlistLanding() {
         <Founders />
       </main>
       <WaitlistFooter />
-      <ScrollDepthTracker />
+      <SectionDepthTracker sectionIds={TRACKED_SECTION_IDS} />
+      <CtaClickTracker />
     </WaitlistLandingInteractions>
   );
 }

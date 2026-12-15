@@ -1,8 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { sendGAEvent } from '@next/third-parties/google';
 import { US_STATES, validateEmail, validateFullName, validateState } from '@/lib/waitlist/validation';
+import { captureAttribution, getAttributionSource } from '@/lib/waitlist/attribution';
+import { trackMetaLead } from '@/lib/analytics/meta';
 
 type FieldErrors = {
   name?: string;
@@ -22,6 +24,19 @@ export default function WaitlistLandingForm({ source }: { source: string }) {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
+  const formStartedRef = useRef(false);
+
+  useEffect(() => {
+    captureAttribution();
+  }, []);
+
+  const handleFormStart = () => {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    sendGAEvent('event', 'form_start', {
+      landing_page: getAttributionSource(source),
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -42,6 +57,8 @@ export default function WaitlistLandingForm({ source }: { source: string }) {
     setErrors({});
     setLoading(true);
 
+    const attributedSource = getAttributionSource(source);
+
     try {
       const response = await fetch('/api/waitlist', {
         method: 'POST',
@@ -52,7 +69,7 @@ export default function WaitlistLandingForm({ source }: { source: string }) {
           state,
           contact_consent: consent,
           testing_interest: testingInterest,
-          source,
+          source: attributedSource,
         }),
       });
 
@@ -67,8 +84,14 @@ export default function WaitlistLandingForm({ source }: { source: string }) {
       sendGAEvent('event', 'waitlist_signup', {
         state,
         testing_interest: testingInterest,
-        landing_page: source,
+        landing_page: attributedSource,
       });
+
+      sendGAEvent('event', 'form_submit_success', {
+        landing_page: attributedSource,
+      });
+
+      trackMetaLead({ state, landing_page: attributedSource });
 
       setSubmitted(true);
     } catch {
@@ -106,7 +129,7 @@ export default function WaitlistLandingForm({ source }: { source: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit} onFocusCapture={handleFormStart} noValidate>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         {errorEntries.length > 0 && (
           <div
